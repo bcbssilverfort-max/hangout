@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hangout Chat</title>
+    <title>Hangout - Private Chat</title>
     <style>
-        /* ChatGPT-এর মতো ডার্ক থিম ডিজাইন */
+        /* বেসিক ডিজাইন */
         body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #343541; color: #ececf1; display: flex; height: 100vh; overflow: hidden; }
         
-        /* লগইন স্ক্রিনের ডিজাইন */
+        /* লগইন স্ক্রিন */
         #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; background: #343541; }
         .login-box { background: #202123; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); text-align: center; width: 300px; }
         .login-box input { width: 90%; padding: 12px; margin: 10px 0; border-radius: 5px; border: 1px solid #565869; background: #40414f; color: white; font-size: 15px; }
@@ -16,24 +16,51 @@
         .login-box button:hover { background: #1a7f64; }
         .small-btn { background: transparent !important; border: 1px solid #565869 !important; margin-top: 15px !important; }
 
-        /* চ্যাট স্ক্রিনের ডিজাইন */
+        /* চ্যাট স্ক্রিন */
         #chat-screen { display: none; width: 100%; height: 100%; }
-        .sidebar { width: 260px; background: #202123; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #4d4d4f; }
-        .chat-area { flex: 1; display: flex; flex-direction: column; background: #343541; }
+        .sidebar { width: 280px; background: #202123; display: flex; flex-direction: column; border-right: 1px solid #4d4d4f; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #4d4d4f; text-align: center; }
+        .sidebar-header h3 { margin: 0; color: white; }
+        .sidebar-header p { margin: 5px 0 0 0; color: #10a37f; font-size: 12px; }
+        
+        /* ইউজার লিস্ট */
+        .user-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .user-item { padding: 12px 15px; margin-bottom: 5px; background: #343541; border-radius: 5px; cursor: pointer; display: flex; align-items: center; border: 1px solid transparent; }
+        .user-item:hover { background: #40414f; }
+        .user-item.active { border-color: #10a37f; background: #40414f; }
+        .user-status { width: 10px; height: 10px; border-radius: 50%; background: #8e8ea0; margin-right: 10px; }
+        .user-status.online { background: #10a37f; }
+        .user-email { font-size: 14px; word-break: break-all; }
+
+        .logout-btn { padding: 15px; background: #444654; color: white; border: none; cursor: pointer; border-top: 1px solid #4d4d4f; }
+        .logout-btn:hover { background: #565869; }
+
+        /* চ্যাট এরিয়া */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: #343541; position: relative; }
+        .chat-header { padding: 15px 20px; background: #202123; border-bottom: 1px solid #4d4d4f; display: flex; justify-content: space-between; align-items: center; }
+        .chat-header h4 { margin: 0; color: white; }
+        .delete-conv-btn { background: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+        .delete-conv-btn:hover { background: #dc2626; }
+        
+        .no-chat-selected { flex: 1; display: flex; align-items: center; justify-content: center; color: #8e8ea0; font-size: 18px; }
+
+        .messages-container { flex: 1; display: none; flex-direction: column; }
         .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; }
         .input-area { padding: 20px; display: flex; justify-content: center; background: #343541; border-top: 1px solid #4d4d4f; }
-        .input-box { display: flex; width: 80%; background: #40414f; border-radius: 10px; padding: 5px 15px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .input-box { display: flex; width: 90%; background: #40414f; border-radius: 10px; padding: 5px 15px; }
         .input-box input { flex: 1; background: transparent; border: none; color: white; padding: 15px; font-size: 16px; outline: none; }
         .input-box button { background: #10a37f; border: none; color: white; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
         
         /* মেসেজ বাবল */
         .msg-container { margin: 10px 0; display: flex; flex-direction: column; max-width: 70%; }
-        .msg-text { padding: 12px 18px; border-radius: 8px; font-size: 15px; line-height: 1.5; }
+        .msg-text { padding: 12px 18px; border-radius: 8px; font-size: 15px; line-height: 1.5; word-wrap: break-word; }
         .my-msg { align-self: flex-end; }
         .my-msg .msg-text { background: #10a37f; color: white; border-bottom-right-radius: 0; }
         .other-msg { align-self: flex-start; }
         .other-msg .msg-text { background: #444654; color: white; border-bottom-left-radius: 0; }
-        .msg-sender { font-size: 11px; color: #8e8ea0; margin-bottom: 4px; }
+        .msg-actions { margin-top: 5px; text-align: right; }
+        .msg-actions button { background: transparent; border: none; color: #8e8ea0; font-size: 12px; cursor: pointer; margin-left: 10px; padding: 0; }
+        .msg-actions button:hover { color: white; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -50,19 +77,32 @@
 
     <div id="chat-screen">
         <div class="sidebar">
-            <div>
-                <h3 style="color: white; padding: 10px; text-align: center; border-bottom: 1px solid #4d4d4f;">💬 Hangout</h3>
-                <p id="user-info" style="color: #8e8ea0; text-align: center; font-size: 14px;"></p>
+            <div class="sidebar-header">
+                <h3>💬 Hangout</h3>
+                <p id="current-user-email">Loading...</p>
             </div>
-            <button onclick="logout()" style="padding: 12px; background: #444654; color: white; border: none; border-radius: 5px; cursor: pointer;">Logout</button>
-        </div>
-        <div class="chat-area">
-            <div class="messages" id="messages">
+            <div class="user-list" id="user-list">
                 </div>
-            <div class="input-area">
-                <div class="input-box">
-                    <input type="text" id="msg-input" placeholder="Send a message...">
-                    <button onclick="sendMessage()">Send</button>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        
+        <div class="chat-area">
+            <div id="no-chat-selected" class="no-chat-selected">
+                বাম পাশ থেকে একটি নাম সিলেক্ট করুন
+            </div>
+
+            <div id="messages-container" class="messages-container">
+                <div class="chat-header">
+                    <h4 id="chatting-with-name">Chatting with...</h4>
+                    <button class="delete-conv-btn" onclick="deleteConversation()">🗑️ Delete Conversation</button>
+                </div>
+                <div class="messages" id="messages">
+                    </div>
+                <div class="input-area">
+                    <div class="input-box">
+                        <input type="text" id="msg-input" placeholder="Type a message...">
+                        <button onclick="sendMessage()">Send</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -91,21 +131,35 @@
         // 👆 ওপরের ডামি কোড মুছে আপনার আসল কোড বসান
         // ========================================================
 
-        // ফায়ারবেস চালু করা
         firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.database();
 
         let currentUser = null;
+        let activeChatUserId = null; 
+        let activeChatRoomId = null;
+        let messagesListener = null;
 
-        // লগইন চেক করা
+        // ইমেইলকে ফায়ারবেস সেফ আইডিতে রূপান্তর করা
+        function encodeEmail(email) {
+            return email.replace(/[\.\@\$\[\]\#]/g, '_');
+        }
+
+        // লগইন স্ট্যাটাস চেক
         auth.onAuthStateChanged(user => {
             if (user) {
                 currentUser = user;
                 document.getElementById('login-screen').style.display = 'none';
                 document.getElementById('chat-screen').style.display = 'flex';
-                document.getElementById('user-info').innerText = "Logged in as:\n" + user.email;
-                loadMessages();
+                document.getElementById('current-user-email').innerText = user.email;
+                
+                // ইউজারকে ডাটাবেসে সেভ করা এবং অনলাইন স্ট্যাটাস দেওয়া
+                const mySafeId = encodeEmail(user.email);
+                const myUserRef = db.ref('users/' + mySafeId);
+                myUserRef.set({ email: user.email, online: true });
+                myUserRef.onDisconnect().update({ online: false });
+
+                loadUserList();
             } else {
                 currentUser = null;
                 document.getElementById('login-screen').style.display = 'flex';
@@ -113,17 +167,6 @@
             }
         });
 
-        // নতুন একাউন্ট খোলার ফাংশন
-        function signup() {
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-            if(!email || !password) return alert("Email & Password required!");
-            auth.createUserWithEmailAndPassword(email, password)
-                .then(() => alert("Account created successfully!"))
-                .catch(error => alert(error.message));
-        }
-
-        // লগইন করার ফাংশন
         function login() {
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
@@ -132,7 +175,6 @@
                 .catch(error => alert(error.message));
         }
 
-        // পাসওয়ার্ড রিসেট ফাংশন
         function resetPassword() {
             const email = document.getElementById('email').value;
             if(!email) return alert("Please enter your email first to reset password.");
@@ -141,17 +183,109 @@
                 .catch(error => alert(error.message));
         }
 
-        // লগআউট ফাংশন
         function logout() {
-            auth.signOut();
+            if(currentUser) {
+                const mySafeId = encodeEmail(currentUser.email);
+                db.ref('users/' + mySafeId).update({ online: false }).then(() => {
+                    auth.signOut();
+                    window.location.reload();
+                });
+            }
         }
 
-        // মেসেজ পাঠানোর ফাংশন
+        // সাইডবারে ইউজারদের লিস্ট আনা
+        function loadUserList() {
+            db.ref('users').on('value', snapshot => {
+                const userListDiv = document.getElementById('user-list');
+                userListDiv.innerHTML = '';
+                
+                snapshot.forEach(child => {
+                    const userData = child.val();
+                    // নিজেকে লিস্টে দেখাবে না
+                    if(userData.email !== currentUser.email) {
+                        const safeId = child.key;
+                        const isOnline = userData.online ? 'online' : '';
+                        
+                        const div = document.createElement('div');
+                        div.className = `user-item ${activeChatUserId === safeId ? 'active' : ''}`;
+                        div.onclick = () => openChat(safeId, userData.email);
+                        
+                        div.innerHTML = `
+                            <div class="user-status ${isOnline}"></div>
+                            <div class="user-email">${userData.email.split('@')[0]}</div>
+                        `;
+                        userListDiv.appendChild(div);
+                    }
+                });
+            });
+        }
+
+        // নির্দিষ্ট ইউজারের সাথে চ্যাট ওপেন করা
+        function openChat(partnerSafeId, partnerEmail) {
+            activeChatUserId = partnerSafeId;
+            const mySafeId = encodeEmail(currentUser.email);
+            
+            // দুইজনের আইডি মিলিয়ে একটি ইউনিক রুম আইডি তৈরি করা
+            activeChatRoomId = [mySafeId, partnerSafeId].sort().join('_');
+            
+            // UI আপডেট
+            document.getElementById('no-chat-selected').style.display = 'none';
+            document.getElementById('messages-container').style.display = 'flex';
+            document.getElementById('chatting-with-name').innerText = partnerEmail.split('@')[0];
+            
+            // সাইডবারে সিলেকশন কালার আপডেট
+            loadUserList(); 
+            loadMessages();
+        }
+
+        // মেসেজ লোড করা
+        function loadMessages() {
+            const messagesDiv = document.getElementById('messages');
+            
+            // আগের কোনো চ্যাটের লিসেনার থাকলে রিমুভ করা
+            if(messagesListener) {
+                db.ref('private_chats/' + messagesListener).off();
+            }
+            messagesListener = activeChatRoomId;
+            
+            db.ref('private_chats/' + activeChatRoomId).on('value', snapshot => {
+                messagesDiv.innerHTML = ''; 
+                
+                snapshot.forEach(childSnapshot => {
+                    const msgKey = childSnapshot.key;
+                    const msg = childSnapshot.val();
+                    const isMine = msg.sender === currentUser.email;
+                    
+                    const div = document.createElement('div');
+                    div.className = `msg-container ${isMine ? 'my-msg' : 'other-msg'}`;
+                    
+                    let actionBtns = '';
+                    if (isMine) {
+                        const safeText = msg.text.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        actionBtns = `
+                            <div class="msg-actions">
+                                <button onclick="editMessage('${msgKey}', '${safeText}')">✏️ Edit</button>
+                                <button onclick="deleteMessage('${msgKey}')">🗑️ Delete</button>
+                            </div>
+                        `;
+                    }
+                    
+                    div.innerHTML = `
+                        <div class="msg-text">${msg.text}</div>
+                        ${actionBtns}
+                    `;
+                    messagesDiv.appendChild(div);
+                });
+                
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            });
+        }
+
         function sendMessage() {
             const input = document.getElementById('msg-input');
             const text = input.value.trim();
-            if (text !== "" && currentUser) {
-                db.ref('messages').push({
+            if (text !== "" && currentUser && activeChatRoomId) {
+                db.ref('private_chats/' + activeChatRoomId).push({
                     text: text,
                     sender: currentUser.email,
                     timestamp: firebase.database.ServerValue.TIMESTAMP
@@ -160,7 +294,6 @@
             }
         }
 
-        // এন্টার চাপলে মেসেজ যাবে
         document.getElementById("msg-input").addEventListener("keypress", function(event) {
             if (event.key === "Enter") {
                 event.preventDefault();
@@ -168,29 +301,26 @@
             }
         });
 
-        // মেসেজ লোড করার ফাংশন (Realtime)
-        function loadMessages() {
-            const messagesDiv = document.getElementById('messages');
-            messagesDiv.innerHTML = ''; // আগের মেসেজ ক্লিয়ার করা
-            
-            db.ref('messages').on('child_added', snapshot => {
-                const msg = snapshot.val();
-                const isMine = msg.sender === currentUser.email;
-                
-                const div = document.createElement('div');
-                div.className = `msg-container ${isMine ? 'my-msg' : 'other-msg'}`;
-                
-                const senderName = msg.sender.split('@')[0]; // ইমেইলের প্রথম অংশ
-                
-                div.innerHTML = `
-                    <div class="msg-sender">${isMine ? 'You' : senderName}</div>
-                    <div class="msg-text">${msg.text}</div>
-                `;
-                messagesDiv.appendChild(div);
-                
-                // স্ক্রল নিচে নামিয়ে দেওয়া
-                messagesDiv.scrollTop = messagesDiv.scrollHeight;
-            });
+        function deleteMessage(key) {
+            if(confirm("Are you sure you want to delete this message?")) {
+                db.ref('private_chats/' + activeChatRoomId + '/' + key).remove();
+            }
+        }
+
+        function editMessage(key, oldText) {
+            const newText = prompt("Edit your message:", oldText);
+            if(newText !== null && newText.trim() !== "") {
+                db.ref('private_chats/' + activeChatRoomId + '/' + key).update({ text: newText.trim() });
+            }
+        }
+
+        // পুরো কনভারসেশন ডিলিট করার ফাংশন
+        function deleteConversation() {
+            if(confirm("Warning: This will delete ALL messages with this person for both of you. Are you sure?")) {
+                db.ref('private_chats/' + activeChatRoomId).remove()
+                .then(() => alert("Conversation deleted successfully!"))
+                .catch(err => alert("Error: " + err.message));
+            }
         }
     </script>
 </body>
